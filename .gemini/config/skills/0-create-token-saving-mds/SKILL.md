@@ -26,7 +26,10 @@ Establishes a token-saving state-management architecture using `README.md`, `imp
    - **User & Admin Roles**: Check if the project features an end-user interface/portal/CLI (`USER.md`) and/or an administrative/elevated management capability (`ADMIN.md`).
    - Key lessons learned and common mistakes encountered.
 
-### Step 2: Create or Perfect `README.md` in Root (Mandatory Default)
+### Step 2: Propose and Wait for Approval
+List each file to create or change, with a one-line summary of what goes in it. **Wait for the user's yes before writing any file.**
+
+### Step 3: Create or Perfect `README.md` in Root (Mandatory Default)
 - **If `README.md` does not exist:**
   Create `README.md` containing:
   1. Project Title & Overview.
@@ -51,13 +54,13 @@ Establishes a token-saving state-management architecture using `README.md`, `imp
 - **If `README.md` already exists:**
   Inspect its content. If the **AI Agent State Management Table** is missing, inject it directly under the introduction/header while preserving all existing project documentation.
 
-### Step 3: Create `implementation_plan.md` in Root
+### Step 4: Create `implementation_plan.md` in Root
 Create (or update if present) `implementation_plan.md` in the project root containing:
 - Crisp checkboxes (`- [ ]`) grouped by milestone, priority, or module.
 - Immediate next actions.
 - Pending architectural decisions.
 
-### Step 4: Create `walkthrough.md` in Root
+### Step 5: Create `walkthrough.md` in Root
 Create (or update if present) `walkthrough.md` in the project root containing:
 - System overview and architectural design.
 - Active directory and file structure breakdown.
@@ -66,7 +69,7 @@ Create (or update if present) `walkthrough.md` in the project root containing:
 - Key lessons learned and operational notes.
 - Production deployment references (linking to `deployment_checklist.md`, `USER.md`, `ADMIN.md` if applicable).
 
-### Step 5: Propose or Create `deployment_checklist.md` (Feasibility Check)
+### Step 6: Propose or Create `deployment_checklist.md` (Feasibility Check)
 - **If the project involves hosting, deployment, or remote servers:**
   Create `deployment_checklist.md` in the root directory covering:
   1. **Machine & Environment Profiles**: Local dev machine paths vs remote server endpoints / SSH keys.
@@ -76,7 +79,7 @@ Create (or update if present) `walkthrough.md` in the project root containing:
 - **If the project is purely a local utility or library without deployment:**
   Skip creating `deployment_checklist.md` (or add a placeholder only if requested by the user).
 
-### Step 6: Create `USER.md` and `ADMIN.md` (Feasibility Check)
+### Step 7: Create `USER.md` and `ADMIN.md` (Feasibility Check)
 - **`USER.md`**: If the application has a non-technical end-user interface, team workflow, or public operations:
   - Create a plain-language, non-technical guide explaining how to sign in, use primary features, and self-serve common tasks (with screenshots or ASCII mockups).
   - *If the repository is purely a backend library, headless utility, or dev tool without users, skip creating `USER.md`.*
@@ -84,7 +87,7 @@ Create (or update if present) `walkthrough.md` in the project root containing:
   - Create an administrator operations guide detailing user whitelisting, role assignment, quota monitoring, audit logs, and security policies.
   - *If the repository has no administrative roles or elevated privileges, skip creating `ADMIN.md`.*
 
-### Step 7: Create or Perfect `new_conversation.md` in Root
+### Step 8: Create or Perfect `new_conversation.md` in Root
 Create `new_conversation.md` in the project root containing the operational guidelines for future sessions:
 
 ```markdown
@@ -123,6 +126,7 @@ As soon as a feature or task is successfully implemented, verified, and checked 
 
 # Git Commit & Sync Rule
 Every time a task block or sub-task is completed, you must commit the changes to the Git repository. Do not leave uncommitted files at the end of an interaction block.
+- Before staging: Review `git status` and `git diff` for secrets and private data. Never commit `.env` files, keys, or real personal data.
 - What to stage: Stage and commit updated documentation (`README.md`, `implementation_plan.md`, `walkthrough.md`, `new_conversation.md`, and any modified `deployment_checklist.md`, `USER.md`, `ADMIN.md`), along with modified source files.
 - Commit Message Format: Use clear, descriptive conventional commit messages (e.g., `feat: implement user auth and update project artifacts`).
 
@@ -152,6 +156,8 @@ ALWAYS view a file before editing it. No exceptions. Even if you think you know 
 3. replace_file_content / edit_file — touch only those lines, leave everything else intact.
 ```
 
-### Step 8: User Confirmation
-Present the proposed files and summaries to the user for review before making code changes or commits.
-Present the proposed files and summaries to the user for review before making code changes or commits.
+### Step 9: Protect Secrets, Then Commit
+1. If `.gitignore` is missing, create one. If it exists, add only what is missing. Cover `.env`, key files, databases, logs, and folders of real data.
+2. Write only setting names in the documents, never secret values.
+3. Review `git status` and `git diff` for keys, passwords, personal details, and private data. If you find any, stop and tell the user. If a secret was committed earlier, tell the user to replace it, because deleting the file is not enough.
+4. Show the user the finished files, then commit once they agree.

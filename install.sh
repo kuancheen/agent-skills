@@ -18,6 +18,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_SKILLS_DIR="${SCRIPT_DIR}/.gemini/config/skills"
 TARGET_DIR="${GEMINI_CONFIG_DIR:-$HOME/.gemini/config}/skills"
 
+# Written into each copied skill, so --uninstall can tell our copies from the user's own folders
+MARKER=".installed-by-agent-skills"
+
 # Options
 MODE="symlink"     # symlink, copy, or uninstall
 DRY_RUN=false
@@ -30,9 +33,9 @@ Usage: ./install.sh [OPTIONS]
 Options:
   -s, --symlink      Install skills as symbolic links (default). Updates in repo reflect immediately.
   -c, --copy         Install skills by copying files instead of symlinking.
-  -u, --uninstall    Remove installed 0-* skill symlinks or directories from target.
+  -u, --uninstall    Remove 0-* skills that this script installed. Other folders are kept.
   -d, --dry-run      Preview actions without modifying the filesystem.
-  -f, --force        Overwrite existing targets without creating timestamped backups.
+  -f, --force        Overwrite existing targets without a backup (backups go to skills-backups).
   -t, --target DIR   Custom skills target directory (default: ~/.gemini/config/skills).
   -h, --help         Show this help message.
 
@@ -106,11 +109,13 @@ if [[ "$MODE" == "uninstall" ]]; then
     skill_name="$(basename "$skill_path")"
     dest="${TARGET_DIR}/${skill_name}"
 
-    if [[ -L "$dest" ]]; then
+    if [[ -L "$dest" && "$(readlink "$dest")" == "$skill_path" ]]; then
       echo -e "  Removing symlink: ${dest}"
       if [[ "$DRY_RUN" == false ]]; then
         rm "$dest"
       fi
+    elif [[ -L "$dest" || ( -d "$dest" && ! -f "$dest/$MARKER" ) ]]; then
+      echo -e "  ${YELLOW}Kept, not installed by this script:${NC} ${dest}"
     elif [[ -d "$dest" ]]; then
       echo -e "  Removing directory: ${dest}"
       if [[ "$DRY_RUN" == false ]]; then
@@ -151,7 +156,7 @@ for skill_path in "${REPO_SKILLS_DIR}"/0-*; do
     current_target="$(readlink "$dest" || true)"
     if [[ "$current_target" == "$skill_path" && "$MODE" == "symlink" ]]; then
       echo -e "  ${GREEN}Already correctly symlinked.${NC}"
-      ((installed_count++))
+      installed_count=$((installed_count + 1))
       continue
     else
       echo -e "  Replacing existing symlink (was pointing to: ${current_target})"
@@ -161,9 +166,12 @@ for skill_path in "${REPO_SKILLS_DIR}"/0-*; do
     fi
   elif [[ -d "$dest" ]]; then
     if [[ "$FORCE" == false ]]; then
-      backup_dest="${dest}.bak.${TIMESTAMP}"
+      # Kept outside the skills folder, so the backup is not loaded as a second skill
+      backup_root="$(dirname "$TARGET_DIR")/skills-backups"
+      backup_dest="${backup_root}/${skill_name}.${TIMESTAMP}"
       echo -e "  ${YELLOW}Existing real directory detected! Backing up to:${NC} ${backup_dest}"
       if [[ "$DRY_RUN" == false ]]; then
+        mkdir -p "$backup_root"
         mv "$dest" "$backup_dest"
       fi
     else
@@ -184,10 +192,11 @@ for skill_path in "${REPO_SKILLS_DIR}"/0-*; do
     echo -e "  Copying: ${skill_path} -> ${dest}"
     if [[ "$DRY_RUN" == false ]]; then
       cp -r "$skill_path" "$dest"
+      touch "$dest/$MARKER"
     fi
   fi
 
-  ((installed_count++))
+  installed_count=$((installed_count + 1))
 done
 
 echo ""

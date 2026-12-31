@@ -91,10 +91,14 @@ In the parent repository (and grandparent/ancestors if applicable):
    ```
 
 ### Step 6: Commit Child & Bump Parent Pointers
+Before each commit, make sure `.gitignore` exists and covers `.env`, key files, databases, logs, and folders of real data. Review `git status` and `git diff` for secrets and private data. If you find any, stop and tell the user.
+
 1. **Commit and Push Child Submodule**:
    ```bash
    cd <destination_path>
-   git add README.md new_conversation.md implementation_plan.md walkthrough.md deployment_checklist.md
+   for f in .gitignore README.md new_conversation.md implementation_plan.md walkthrough.md deployment_checklist.md USER.md ADMIN.md; do
+     if [ -f "$f" ]; then git add "$f"; fi
+   done
    git commit -m "docs: bootstrap token-saving living memory MDs for <subrepo_name>"
    git push origin main
    ```
@@ -102,7 +106,10 @@ In the parent repository (and grandparent/ancestors if applicable):
    Stage `.gitmodules`, the updated submodule git pointer, and decoupled documentation:
    ```bash
    cd <parent_repo_path>
-   git add .gitmodules <destination_path> implementation_plan.md walkthrough.md README.md deployment_checklist.md
+   git add .gitmodules <destination_path>
+   for f in .gitignore README.md implementation_plan.md walkthrough.md deployment_checklist.md; do
+     if [ -f "$f" ]; then git add "$f"; fi
+   done
    git commit -m "feat: register <subrepo_name> as private git submodule and decouple living memory"
    git push origin main
    ```

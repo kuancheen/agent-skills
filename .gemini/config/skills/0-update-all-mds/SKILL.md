@@ -88,14 +88,20 @@ Before updating, verify that the core living memory files exist in the project r
 
 ### Step 9: Git Stage and Commit
 1. Check `git status` to ensure all relevant files (code, tests, artifacts) are identified.
-2. Stage the modified files and documentation:
+2. Before staging, check for secrets and private data:
+   - If `.gitignore` is missing, create one that covers `.env`, key files, databases, logs, and folders of real data.
+   - Review `git status` and `git diff` for keys, passwords, personal details, and private data. If you find any, stop and tell the user before committing.
+   - If a secret was committed earlier, tell the user to replace it. Deleting the file is not enough.
+3. Stage the modified files and documentation:
    ```bash
    git add README.md implementation_plan.md walkthrough.md new_conversation.md <modified_source_files>
-   # If deployment_checklist.md, USER.md, or ADMIN.md exist and were modified:
-   git add deployment_checklist.md USER.md ADMIN.md 2>/dev/null || true
+   # One at a time: a single "git add" stages nothing if any named file is missing
+   for f in .gitignore deployment_checklist.md USER.md ADMIN.md; do
+     if [ -f "$f" ]; then git add "$f"; fi
+   done
    ```
-3. Commit using a conventional commit message:
+4. Commit using a conventional commit message:
    ```bash
    git commit -m "<type>: <concise description of work completed and artifact sync>"
    ```
-4. Confirm commit status to the user.
+5. Confirm commit status to the user.

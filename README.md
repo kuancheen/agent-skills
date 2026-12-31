@@ -10,6 +10,7 @@ These skills are prefixed with `0-` so they automatically sort to the top when i
 
 | Skill | Slash Command | Description |
 | :--- | :--- | :--- |
+| **`0-new-project`** | `/0-new-project` | Starts a project from an idea: agrees the goal, tests the riskiest part, plans the stages, and sets up a private repo, then hands over to `0-create-token-saving-mds`. |
 | **`0-create-token-saving-mds`** | `/0-create-token-saving-mds` | Scans conversation/codebase and initializes the token-saving memory strategy: creates `README.md`, `new_conversation.md`, `implementation_plan.md`, `walkthrough.md`, and optionally `deployment_checklist.md`. |
 | **`0-start-new-conversation`** | `/0-start-new-conversation` | Bootstraps a fresh conversation session using `README.md`, `new_conversation.md`, `implementation_plan.md`, and `walkthrough.md` to restore context instantly. |
 | **`0-update-all-mds`** | `/0-update-all-mds` | Performs atomic state handover: syncs living memory artifacts (with auto-bootstrap fallback) and commits to Git. |
@@ -42,12 +43,14 @@ agent-skills/
 │       └── skills/
 │           ├── 0-create-token-saving-mds/SKILL.md
 │           ├── 0-make-subrepo/SKILL.md
+│           ├── 0-new-project/SKILL.md
 │           ├── 0-resume-session/SKILL.md
 │           ├── 0-start-new-conversation/SKILL.md
 │           └── 0-update-all-mds/SKILL.md
 ├── .gitignore
 ├── deployment_checklist.md
 ├── implementation_plan.md
+├── install.sh
 ├── new_conversation.md
 ├── README.md
 └── walkthrough.md
@@ -64,10 +67,13 @@ To make these skills globally available across all your Antigravity workspaces:
 # Clone the repository
 git clone https://github.com/kuancheen/agent-skills.git ~/agent-skills
 
-# Symlink all 0- skills to your global Antigravity config
-mkdir -p ~/.gemini/config/skills
-ln -s ~/agent-skills/.gemini/config/skills/0-* ~/.gemini/config/skills/
+# Preview, then link all 0- skills into your global Antigravity config
+cd ~/agent-skills
+./install.sh --dry-run
+./install.sh
 ```
+
+Run `./install.sh` again after pulling, to link any new skills. An existing folder with the same name is moved to `~/.gemini/config/skills-backups/`. `./install.sh --uninstall` removes only what the script installed. Run `./install.sh --help` for all options.
 
 ### 2. Project-Specific Installation
 To use these skills only in a specific project:

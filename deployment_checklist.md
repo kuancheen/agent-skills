@@ -18,6 +18,6 @@ A pre-flight verification checklist before publishing updates or deploying skill
 
 ## 3. Deployment Steps to New Machines
 - [ ] Clone repo to local environment: `git clone https://github.com/kuancheen/agent-skills.git ~/agent-skills`.
-- [ ] Ensure destination directory exists: `mkdir -p ~/.gemini/config/skills`.
-- [ ] Link skills: `ln -s ~/agent-skills/.gemini/config/skills/0-* ~/.gemini/config/skills/`.
-- [ ] Open Antigravity and type `/0` in chat to verify all 5 skills appear in the dropdown.
+- [ ] Preview: `cd ~/agent-skills && ./install.sh --dry-run`.
+- [ ] Link skills: `./install.sh`.
+- [ ] Open Antigravity and type `/0` in chat to verify all 6 skills appear in the dropdown.
