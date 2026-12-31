@@ -10,9 +10,11 @@ Checklist of pending tasks, architectural milestones, and enhancement plans for 
 - [x] Push initial baseline commit to `origin/main`.
 
 ## Phase 2: Tooling & Automation (Future Enhancements)
-- [ ] Create automated install/sync shell script (`install.sh`) to automatically symlink skills into `~/.gemini/config/skills/`.
+- [x] Create automated install/sync shell script (`install.sh`) to automatically symlink skills into `~/.gemini/config/skills/`.
 - [ ] Add CI linting workflow to validate `SKILL.md` YAML frontmatter formatting against Antigravity specifications.
 - [ ] Add test cases or verification dry-runs for `make-subrepo` subagent integration.
+- [x] Add `0-new-project` for starting a project from an idea.
+- [ ] Pilot `0-new-project` on a real project and refine it.
 
 ## Phase 3: Community & Extension
 - [ ] Add contribution guidelines (`CONTRIBUTING.md`) for submitting new reusable skills.

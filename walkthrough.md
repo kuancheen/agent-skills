@@ -38,6 +38,8 @@ agent-skills/
 │           │   └── SKILL.md       # Workflow to scan repo and initialize MD memory artifacts
 │           ├── 0-make-subrepo/
 │           │   └── SKILL.md       # Safe Git submodule registration with approval gates
+│           ├── 0-new-project/
+│           │   └── SKILL.md       # From idea to tested plan and private repo
 │           ├── 0-resume-session/
 │           │   └── SKILL.md       # Recovery workflow after token/context limits
 │           ├── 0-start-new-conversation/
@@ -47,6 +49,7 @@ agent-skills/
 ├── .gitignore                     # Enforces only 0-* skills are tracked
 ├── deployment_checklist.md        # Step-by-step verification before deployment
 ├── implementation_plan.md         # Active technical checklist
+├── install.sh                     # Links, copies or removes the 0-* skills
 ├── new_conversation.md            # Session instructions and editing rules
 ├── README.md                      # Public documentation & installation guide
 └── walkthrough.md                 # System overview and lessons learned
@@ -61,6 +64,10 @@ agent-skills/
 3. **Clean Security Scan**: Verified that none of the skills contain absolute local file paths, private keys, tokens, or proprietary URLs.
 4. **`deployment_checklist.md` Integration**: Extended skills to recognize deployment requirements, assess multi-machine paths, untracked `.env` files, and handle deployment interruptions.
 5. **Mandatory `README.md` & Auto-Bootstrap**: `0-create-token-saving-mds` and `0-update-all-mds` enforce default creation of `README.md` containing the embedded AI Agent State Management Table and automatically bootstrap any missing living memory files.
+6. **`install.sh`**: Links all `0-*` skills (or copies them with `--copy`), can be run repeatedly, and moves clashing folders to `skills-backups/`. Uninstall removes only links to this repo and copies that carry the `.installed-by-agent-skills` marker.
+7. **Secret checks**: The skills that commit files create a `.gitignore` if needed and review changes for secrets and private data first.
+
+`0-new-project` is new and has not yet been run on a real project.
 
 ---
 
@@ -72,3 +79,6 @@ agent-skills/
 2. **File Editing Golden Rule**:
    - Never use blind overwriting on markdown memory artifacts (`implementation_plan.md`, `walkthrough.md`, `new_conversation.md`).
    - Always view/read the file first, then perform selective diff replacements.
+3. **Shell Pitfalls**:
+   - Under `set -e`, `((count++))` ends the script when `count` is 0. Use `count=$((count + 1))`.
+   - `git add a b c` stages nothing if any one of the files is missing. Add optional files one at a time.
